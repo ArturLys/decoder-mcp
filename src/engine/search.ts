@@ -1,6 +1,7 @@
 // Best-first search over chains of transforms, within a time budget.
 import { fingerprint } from './fingerprint'
 import { identify } from './identify'
+import { ungrouped } from './text'
 import { analyze, charSanity, warmScore, type Lang, type LangChoice } from './score'
 import type { Settings } from './settings'
 import { warmFlow } from './flow'
@@ -207,6 +208,16 @@ export async function search(input: string, opts: SearchOptions): Promise<Search
   const found: Candidate[] = [root]
   const heap = new Heap()
   heap.push({ cand: root, prio: 1 })
+  // cut into fives the way telegrams were: those spaces are no word breaks, and "MEE TATTH ENORT HGATE" reads as four
+  // bad words. The letters run together are the input as well (both are tried: it can be real four-letter words)
+  const joined = ungrouped(input)
+  if (joined) {
+    const a = analyze(joined, opts.lang)
+    const cand: Candidate = { ...root, text: joined, local: a.score, raw: a.score, keys: 0.3, margin: evidence(joined, a.lang) - 0.3, lang: a.lang, script: a.script }
+    seen.set(joined, 0)
+    found.push(cand)
+    heap.push({ cand, prio: 1.01 })
+  }
 
   let tried = 0
   let pruned = 0

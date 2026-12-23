@@ -226,7 +226,7 @@ async function fromUrl(url: string): Promise<{ header: string; texts: { where: s
 }
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: 'decoder', version: '1.0.0' })
+  const server = new McpServer({ name: 'decoder', version: '1.0.1' })
 
   server.registerTool(
     'decode',

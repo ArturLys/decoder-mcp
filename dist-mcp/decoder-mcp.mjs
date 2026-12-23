@@ -37537,6 +37537,12 @@ function numberWords(text) {
   const out = words3.map((w) => w.split(/[\s,.;:-]+/).filter(Boolean).map(Number));
   return out.every((w) => w.length) ? out : null;
 }
+function ungrouped(text) {
+  const words3 = text.trim().split(/\s+/);
+  const n = words3[0].length;
+  if (words3.length < 3 || n < 3 || n > 8 || !words3.every((w, i2) => new RegExp("^\\p{L}+$", "u").test(w) && (w.length === n || i2 === words3.length - 1 && w.length < n))) return null;
+  return words3.join("");
+}
 
 // src/engine/mono.ts
 var L = "abcdefghijklmnopqrstuvwxyz";
@@ -44538,6 +44544,14 @@ async function search(input2, opts) {
   const found = [root];
   const heap = new Heap();
   heap.push({ cand: root, prio: 1 });
+  const joined = ungrouped(input2);
+  if (joined) {
+    const a = analyze(joined, opts.lang);
+    const cand = { ...root, text: joined, local: a.score, raw: a.score, keys: 0.3, margin: evidence(joined, a.lang) - 0.3, lang: a.lang, script: a.script };
+    seen.set(joined, 0);
+    found.push(cand);
+    heap.push({ cand, prio: 1.01 });
+  }
   let tried = 0;
   let pruned = 0;
   let lastYield = start;
@@ -44682,7 +44696,9 @@ var rounds = (s) => [
 function settled(all, good) {
   const list = [...all];
   const c = list.sort((a, b) => b.local - a.local)[0];
-  if (!c || c.local < good || c.chain.some((s) => s.guess) || c.keys > 0 && c.margin < 1) return false;
+  if (!c) return false;
+  const certain = c.chain.length > 0 && c.keys <= 3 && c.margin >= 8 && c.raw >= 0.6;
+  if (c.local < good && !certain || c.chain.some((s) => s.guess) || c.keys > 0 && c.margin < 1) return false;
   if (!c.chain.length && /[:=]\s*(?:\d{1,3}[\s,-]+){2,}\d{1,3}\s*$/.test(c.text)) return false;
   if (c.keys <= 0) return true;
   const letters4 = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -45210,7 +45226,7 @@ ${list}` : ""}`,
   };
 }
 function createServer() {
-  const server = new McpServer({ name: "decoder", version: "1.0.0" });
+  const server = new McpServer({ name: "decoder", version: "1.0.1" });
   server.registerTool(
     "decode",
     {

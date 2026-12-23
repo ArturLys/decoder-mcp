@@ -54,7 +54,10 @@ const rounds = (s: Settings) =>
 function settled(all: Iterable<Judged>, good: number): boolean {
   const list = [...all]
   const c = list.sort((a, b) => b.local - a.local)[0]
-  if (!c || c.local < good || c.chain.some((s) => s.guess) || (c.keys > 0 && c.margin < 1)) return false
+  if (!c) return false
+  // hardly any keys on offer and eight decades of proof: certain, however rare its letters ("the quick brown fox")
+  const certain = c.chain.length > 0 && c.keys <= 3 && c.margin >= 8 && c.raw >= 0.6
+  if ((c.local < good && !certain) || c.chain.some((s) => s.guess) || (c.keys > 0 && c.margin < 1)) return false
   // "Bacon as atoms: 56 27 7" reads, but something in it is still in code
   if (!c.chain.length && /[:=]\s*(?:\d{1,3}[\s,-]+){2,}\d{1,3}\s*$/.test(c.text)) return false
   // another reading that proves about as much ("the lift is haunted", "the gift is haunted"): it's one of the two.

@@ -63,3 +63,11 @@ export function numberWords(text: string): number[][] | null {
   const out = words.map((w) => w.split(/[\s,.;:-]+/).filter(Boolean).map(Number))
   return out.every((w) => w.length) ? out : null
 }
+
+/** Letters cut into equal groups ("VGZTS GILMV SGGZG VVN"), run together again; null when it isn't that. */
+export function ungrouped(text: string): string | null {
+  const words = text.trim().split(/\s+/)
+  const n = words[0].length
+  if (words.length < 3 || n < 3 || n > 8 || !words.every((w, i) => /^\p{L}+$/u.test(w) && (w.length === n || (i === words.length - 1 && w.length < n)))) return null
+  return words.join('')
+}

@@ -153,11 +153,11 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input, lang, effective])
 
-  const [idea, setIdea] = useState({ steps: '', word: '', alphabet: '' })
+  const [word, setWord] = useState('')
   const pick = (e: Example) => {
     changeUi({ stop: e.stop })
     setInput(e.input)
-    setIdea({ steps: '', word: e.word ?? '', alphabet: '' })
+    setWord(e.word ?? '')
   }
 
   const best = run?.results[0]
@@ -333,7 +333,7 @@ export default function App() {
               <Chain c={best} />
             </>
           ) : (
-            !busy && <p className="note">Nothing that came out reads like a language. What it looks like is below, and you can try an idea of your own.</p>
+            !busy && <p className="note">Nothing that came out reads like a language. What it looks like is below.</p>
           )}
           {!busy && !run.confident && !nothing && (
             <p className="note">
@@ -387,7 +387,7 @@ export default function App() {
       )}
 
       {source.trim().length >= 4 && <Intel input={source} />}
-      {source.trim() && <Bench input={source} {...idea} onChange={(p) => setIdea({ ...idea, ...p })} />}
+      {run && !busy && !run.confident && source.trim() && <Bench input={source} word={word} onChange={setWord} />}
 
       {panel && (
         <>

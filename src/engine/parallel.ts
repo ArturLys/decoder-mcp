@@ -1,5 +1,5 @@
 // The page's search on several cores: every worker takes its share of the first steps and digs its own
-// branches for the whole budget, then the finds are merged. The workers stay up between runs.
+// branches until the time is up or one of them has a proven answer, then the finds are merged. The workers stay up between runs.
 import type { Candidate, SearchFn, SearchResult } from './search'
 
 /** How many workers to use: most of the cores, fewer on a phone (each holds the language data). */
@@ -28,10 +28,21 @@ export function parallelSearch(cores: () => number): SearchFn {
     const tried = new Array<number>(n).fill(0)
     const trying = new Array<string>(n).fill('starting')
     let best: Candidate | null = null
+    const ids: number[] = []
+    // one core ended early on a reading that proves itself (the same bar search() stops at): the others get a moment
+    // to come up with a rival, then stop as well
+    let stopping = false
+    const proven = (r: SearchResult) => !rest.deep && r.candidates.some((c) => c.chain.length > 0 && c.margin >= 8 && (c.local >= 0.78 || (c.keys <= 3 && c.raw >= 0.6)))
+    const stopAll = () => {
+      if (stopping) return
+      stopping = true
+      setTimeout(() => ws.forEach((w, i) => w.postMessage({ type: 'abort', id: ids[i] })), 200)
+    }
     const runs = ws.map(
       (w, index) =>
         new Promise<SearchResult>((resolve, reject) => {
           const id = nextId++
+          ids[index] = id
           const onAbort = () => w.postMessage({ type: 'abort', id })
           signal?.addEventListener('abort', onAbort, { once: true })
           const listen = (e: MessageEvent) => {
@@ -49,6 +60,7 @@ export function parallelSearch(cores: () => number): SearchFn {
             if (m.type === 'done') {
               tried[index] = m.result.tried
               trying[index] = 'done'
+              if (proven(m.result)) stopAll()
               resolve(m.result)
             } else reject(new Error(m.message))
           }
