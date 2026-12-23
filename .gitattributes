@@ -1,0 +1,3 @@
+* text=auto eol=lf
+dist-mcp/* -diff linguist-generated
+src/engine/data/* -diff linguist-generated

@@ -1,0 +1,44 @@
+{
+  "name": "decoder-mcp",
+  "version": "1.0.0",
+  "description": "Reads codes and ciphers without the key, and says what they look like when it can’t. A web page and an MCP server.",
+  "license": "MIT",
+  "author": "Artur Lys",
+  "repository": "github:ArturLys/decoder-mcp",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "decoder-mcp": "dist-mcp/decoder-mcp.mjs"
+  },
+  "files": [
+    "dist-mcp"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build:page": "tsc -b && vite build",
+    "build:mcp": "esbuild mcp/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist-mcp/decoder-mcp.mjs --log-level=warning \"--banner:js=#!/usr/bin/env node\"",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "vitest run --maxWorkers 3"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.2",
+    "oxlint": "^1.81.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  }
+}
